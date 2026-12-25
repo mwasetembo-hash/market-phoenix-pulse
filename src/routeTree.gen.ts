@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChartsRouteImport } from './routes/charts'
 import { Route as ConnectionsRouteImport } from './routes/connections'
+import { Route as FlowRouteImport } from './routes/flow'
 import { Route as HeatmapRouteImport } from './routes/heatmap'
+import { Route as MoneyFlowRouteImport } from './routes/money-flow'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as StrategyRouteImport } from './routes/strategy'
 import { Route as ToolsRouteImport } from './routes/tools'
@@ -32,9 +34,19 @@ const ConnectionsRoute = ConnectionsRouteImport.update({
   path: '/connections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FlowRoute = FlowRouteImport.update({
+  id: '/flow',
+  path: '/flow',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HeatmapRoute = HeatmapRouteImport.update({
   id: '/heatmap',
   path: '/heatmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoneyFlowRoute = MoneyFlowRouteImport.update({
+  id: '/money-flow',
+  path: '/money-flow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreenerRoute = ScreenerRouteImport.update({
@@ -57,7 +69,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/charts': typeof ChartsRoute
   '/connections': typeof ConnectionsRoute
+  '/flow': typeof FlowRoute
   '/heatmap': typeof HeatmapRoute
+  '/money-flow': typeof MoneyFlowRoute
   '/screener': typeof ScreenerRoute
   '/strategy': typeof StrategyRoute
   '/tools': typeof ToolsRoute
@@ -66,7 +80,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/charts': typeof ChartsRoute
   '/connections': typeof ConnectionsRoute
+  '/flow': typeof FlowRoute
   '/heatmap': typeof HeatmapRoute
+  '/money-flow': typeof MoneyFlowRoute
   '/screener': typeof ScreenerRoute
   '/strategy': typeof StrategyRoute
   '/tools': typeof ToolsRoute
@@ -76,7 +92,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/charts': typeof ChartsRoute
   '/connections': typeof ConnectionsRoute
+  '/flow': typeof FlowRoute
   '/heatmap': typeof HeatmapRoute
+  '/money-flow': typeof MoneyFlowRoute
   '/screener': typeof ScreenerRoute
   '/strategy': typeof StrategyRoute
   '/tools': typeof ToolsRoute
@@ -87,7 +105,9 @@ export interface FileRouteTypes {
     | '/'
     | '/charts'
     | '/connections'
+    | '/flow'
     | '/heatmap'
+    | '/money-flow'
     | '/screener'
     | '/strategy'
     | '/tools'
@@ -96,7 +116,9 @@ export interface FileRouteTypes {
     | '/'
     | '/charts'
     | '/connections'
+    | '/flow'
     | '/heatmap'
+    | '/money-flow'
     | '/screener'
     | '/strategy'
     | '/tools'
@@ -105,7 +127,9 @@ export interface FileRouteTypes {
     | '/'
     | '/charts'
     | '/connections'
+    | '/flow'
     | '/heatmap'
+    | '/money-flow'
     | '/screener'
     | '/strategy'
     | '/tools'
@@ -115,7 +139,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChartsRoute: typeof ChartsRoute
   ConnectionsRoute: typeof ConnectionsRoute
+  FlowRoute: typeof FlowRoute
   HeatmapRoute: typeof HeatmapRoute
+  MoneyFlowRoute: typeof MoneyFlowRoute
   ScreenerRoute: typeof ScreenerRoute
   StrategyRoute: typeof StrategyRoute
   ToolsRoute: typeof ToolsRoute
@@ -144,11 +170,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConnectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flow': {
+      id: '/flow'
+      path: '/flow'
+      fullPath: '/flow'
+      preLoaderRoute: typeof FlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/heatmap': {
       id: '/heatmap'
       path: '/heatmap'
       fullPath: '/heatmap'
       preLoaderRoute: typeof HeatmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/money-flow': {
+      id: '/money-flow'
+      path: '/money-flow'
+      fullPath: '/money-flow'
+      preLoaderRoute: typeof MoneyFlowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screener': {
@@ -179,7 +219,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChartsRoute: ChartsRoute,
   ConnectionsRoute: ConnectionsRoute,
+  FlowRoute: FlowRoute,
   HeatmapRoute: HeatmapRoute,
+  MoneyFlowRoute: MoneyFlowRoute,
   ScreenerRoute: ScreenerRoute,
   StrategyRoute: StrategyRoute,
   ToolsRoute: ToolsRoute,

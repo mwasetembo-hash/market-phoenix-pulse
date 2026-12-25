@@ -6,22 +6,25 @@ import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bo
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PriceChart, Sparkline } from "./price-chart";
+import { MoneyFlow } from "./money-flow";
 import { marketQuery, providerQuery } from "@/lib/workspace-data";
 import { DEMO_SECTORS, DEMO_STOCKS } from "@/lib/demo-market";
 import { INTERVALS, WATCHLIST, positionSize, backtestEmaTrend } from "@/lib/market";
 import { getFxConsensus, getQuoteConsensus, runScanner } from "@/lib/market.functions";
 
 const Terrain = lazy(() => import("./market-terrain"));
-export type WorkspaceView = "overview" | "screener" | "charts" | "heatmap" | "strategy" | "tools" | "connections";
+export type WorkspaceView = "overview" | "screener" | "charts" | "heatmap" | "strategy" | "tools" | "connections" | "flow" | "money-flow";
 const NAV = [
   { title: "Overview", icon: LayoutDashboard, path: "/", view: "overview" },
   { title: "Market screener", icon: SlidersHorizontal, path: "/screener", view: "screener" },
   { title: "Live charts", icon: BarChart3, path: "/charts", view: "charts" },
   { title: "Market heatmap", icon: Boxes, path: "/heatmap", view: "heatmap" },
+  { title: "Today's flow", icon: Activity, path: "/flow", view: "flow" },
+  { title: "NSE money flow", icon: Globe2, path: "/money-flow", view: "money-flow" },
   { title: "Strategy lab", icon: FlaskConical, path: "/strategy", view: "strategy" },
   { title: "Trading tools", icon: Crosshair, path: "/tools", view: "tools" },
 ] as const;
-const titles: Record<WorkspaceView, string> = { overview: "Market overview", screener: "Market screener", charts: "Live charts", heatmap: "Market heatmap", strategy: "Strategy lab", tools: "Trading tools", connections: "Data connections" };
+const titles: Record<WorkspaceView, string> = { overview: "Market overview", screener: "Market screener", charts: "Live charts", heatmap: "Market heatmap", strategy: "Strategy lab", tools: "Trading tools", connections: "Data connections", flow: "Today's flow", "money-flow": "NSE money flow" };
 
 const price = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: v < 10 ? 4 : 2, maximumFractionDigits: v < 10 ? 4 : 2 });
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
@@ -69,7 +72,7 @@ export function Workspace({ view }: { view: WorkspaceView }) {
       <main>
         <div className="page-heading"><div className="eyebrow"><span className="tiny-dot" /> YOUR EDGE STARTS HERE</div><div className="heading-row"><div><h1>{titles[view]}<span className="heading-dot">.</span></h1><p>{view === "overview" ? "The bigger picture. The sharper decision." : view === "connections" ? "One workspace. Every data source." : "Turn market information into informed decisions."}</p></div><div className="heading-actions"><div className="mode-switch"><button className={mode === "demo" ? "chosen" : ""} onClick={() => change({ mode: "demo", symbol: "NIFTY50" })}>Demo</button><button className={mode === "live" ? "chosen" : ""} onClick={() => change({ mode: "live", symbol: "EUR/USD" })}><span className="tiny-dot" /> Provider data</button></div><button className="outline-button refresh" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={14} className={isFetching ? "spin" : ""} /> Refresh</button></div></div></div>
         <div className="data-notice"><ShieldCheck size={13} /><span>{mode === "demo" ? "Demo workspace · All NSE, global ticker and sector figures are illustrative, not live prices." : "Provider data · Selected chart and scanner use your providers. NSE cards and sector panels remain illustrative."}</span><Link to="/connections">{connected} sources configured <ArrowRight size={12} /></Link></div>
-        {view === "connections" ? <Connections providers={providers} /> : view === "tools" ? <TradingTools /> : <>
+        {view === "flow" || view === "money-flow" ? <MoneyFlow kind={view} mode={mode} q={q} filter={filter} sort={sort} onChange={change} /> : view === "connections" ? <Connections providers={providers} /> : view === "tools" ? <TradingTools /> : <>
           {(view === "overview" || view === "charts") && <div className="index-grid">{[{ s: "NIFTY50", name: "NIFTY 50", p: 25280.4, c: 0.72, v: "+180.85" }, { s: "BANKNIFTY", name: "BANK NIFTY", p: 62977, c: -0.12, v: "−75.65" }, { s: "SENSEX", name: "SENSEX", p: 82179.2, c: 0.68, v: "+554.42" }, { s: "VIX", name: "INDIA VIX", p: 12.66, c: -3.14, v: "−0.41" }].map((item, i) => <button className={`index-card ${symbol === item.s ? "selected" : ""}`} key={item.s} onClick={() => change({ symbol: item.s, mode: "demo" })}><div className="index-top"><span>{item.name}</span><span className="index-exchange">NSE <ChevronRight size={12} /></span></div><div className="index-price">{price(item.p)}<Sparkline positive={item.c >= 0} seed={i} /></div><div className="index-bottom"><Pill kind={item.c >= 0 ? "positive" : "negative"}>{item.c >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{pct(item.c)}</Pill><span>{item.v} today</span></div></button>)}</div>}
           {(view === "overview" || view === "charts" || view === "strategy") && <div className={`chart-layout ${view === "charts" ? "wide-chart" : ""}`}>
             <section className="panel chart-panel"><PanelTitle title={symbol.replace("NIFTY50", "NIFTY 50").replace("BANKNIFTY", "BANK NIFTY")} subtitle={market.ok ? `${market.source} · ${mode === "demo" ? "Illustrative market data" : "Last candle " + (market.bars.at(-1)?.t ?? "") + " UTC"}` : "Waiting for provider data"}><div className="chart-panel-actions"><button className="icon-button" aria-label="Expand chart" onClick={() => setExpanded(true)}><Maximize2 size={15} /></button></div></PanelTitle>
