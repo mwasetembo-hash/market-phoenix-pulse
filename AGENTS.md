@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Trading workspace architecture
+- Use TanStack Start server functions and sibling server-only helpers for provider calls; never expose credentials or raw credential-bearing provider errors to the browser.
+- The 3D chart uses three.js and React Three Fiber with the `3d-game` skill. Read that skill before changing its rendering or performance; it prevents rendering and lifecycle regressions.
+- Demo market data must be explicitly labeled and never substituted for a failed provider response, so users can distinguish illustration from real market information.
+- Market calculations live in client-safe pure functions with tests; charts render results rather than choosing trading rules.
