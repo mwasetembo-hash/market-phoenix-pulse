@@ -1,0 +1,29 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { analyze, cleanSymbol, isInterval, isValidSymbol, PROVIDERS } from "./market";
+import { fetchCandles, fetchFxConsensus, fetchQuoteConsensus, scanSymbols } from "./market.server";
+
+const symbolSchema = z.string().transform(cleanSymbol).refine(isValidSymbol, "Invalid symbol");
+const intervalSchema = z.string().refine(isInterval, "Invalid timeframe").transform((v) => (isInterval(v) ? v : "1h"));
+
+export const getMarket = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ symbol: symbolSchema, interval: intervalSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const result = await fetchCandles(data.symbol, data.interval);
+    if (!result.ok) return { ok: false as const, error: result.error };
+    return { ok: true as const, source: result.source, bars: result.bars, analysis: analyze(result.bars) };
+  });
+
+export const runScanner = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ symbols: z.array(symbolSchema).min(1).max(8), interval: intervalSchema }).parse(d))
+  .handler(async ({ data }) => scanSymbols(data.symbols, data.interval));
+
+export const getFxConsensus = createServerFn({ method: "GET" }).handler(async () => fetchFxConsensus());
+
+export const getQuoteConsensus = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ symbol: symbolSchema }).parse(d))
+  .handler(async ({ data }) => fetchQuoteConsensus(data.symbol));
+
+export const getProviderStatus = createServerFn({ method: "GET" }).handler(async () =>
+  PROVIDERS.map((p) => ({ name: p.name, use: p.use, connected: p.secrets.filter((s) => Boolean(process.env[s])).length, total: p.secrets.length })),
+);
