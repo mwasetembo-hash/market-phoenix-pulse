@@ -24,7 +24,7 @@ async function twelveData(symbol: string, interval: Interval): Promise<CandleRes
       const q = new URLSearchParams({ symbol, interval, outputsize: "160", timezone: "UTC", order: "ASC" });
       const data = record(await getJson(`https://api.twelvedata.com/time_series?${q}`, { Authorization: `apikey ${key}` }));
       const values = Array.isArray(data["values"]) ? data["values"] : [];
-      if (!values.length) { error = typeof data["message"] === "string" ? data["message"] : "No candles returned."; continue; }
+      if (!values.length) { error = data["code"] === 429 ? "Twelve Data quota reached. Wait or check your provider plan." : data["code"] === 401 ? "Twelve Data rejected the credential. Replace it securely." : "No candles returned. Check symbol coverage and provider entitlements."; continue; }
       const bars = values.map((raw) => {
         const x = record(raw);
         return { t: String(x["datetime"] ?? ""), o: num(x["open"]), h: num(x["high"]), l: num(x["low"]), c: num(x["close"]), v: num(x["volume"]) || 0 };
@@ -99,11 +99,11 @@ export async function fetchFxConsensus() {
     rateProvider("currencyapi", "CURRENCYAPI_KEY", async (k) => pick(record(record(await getJson(`https://api.currencyapi.com/v3/latest?currencies=${FX.join(",")}`, { apikey: k }))["data"]), (v) => num(record(v)["value"]))),
     rateProvider("CurrencyFreaks", "CURRENCYFREAKS_API_KEY", async (k) => pick(record(record(await getJson(`https://api.currencyfreaks.com/v2.0/rates/latest?apikey=${encodeURIComponent(k)}&symbols=${FX.join(",")}`))["rates"]))),
     rateProvider("currencylayer", "CURRENCYLAYER_API_KEY", async (k) => {
-      const quotes = record(record(await getJson(`http://api.currencylayer.com/live?access_key=${encodeURIComponent(k)}&currencies=${FX.join(",")}`))["quotes"]);
+      const quotes = record(record(await getJson(`https://api.currencylayer.com/live?access_key=${encodeURIComponent(k)}&currencies=${FX.join(",")}`))["quotes"]);
       return Object.fromEntries(FX.map((c) => [c, num(quotes[`USD${c}`])]).filter(([, v]) => Number.isFinite(v as number)));
     }),
     rateProvider("Fixer", "FIXER_API_KEY", async (k) => {
-      const rates = record(record(await getJson(`http://data.fixer.io/api/latest?access_key=${encodeURIComponent(k)}&symbols=USD,${FX.join(",")}`))["rates"]);
+      const rates = record(record(await getJson(`https://data.fixer.io/api/latest?access_key=${encodeURIComponent(k)}&symbols=USD,${FX.join(",")}`))["rates"]);
       const usd = num(rates["USD"]);
       return Object.fromEntries(FX.map((c) => [c, c === "EUR" ? 1 / usd : num(rates[c]) / usd]).filter(([, v]) => Number.isFinite(v as number)));
     }),
