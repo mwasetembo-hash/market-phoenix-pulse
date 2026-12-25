@@ -146,3 +146,17 @@ export async function fetchQuoteConsensus(symbol: string) {
   ]);
   return rows.filter((r): r is QuoteRow => r !== null);
 }
+
+export async function fetchFcsQuote() {
+  const key = env("FCS_API_ACCESS_KEY");
+  if (!key) return { provider: "FCS API", error: "Not configured" };
+  try {
+    const data = record(await getJson(`https://api-v4.fcsapi.com/forex/latest?symbol=EURUSD&access_key=${encodeURIComponent(key)}`));
+    const raw = data["response"] ?? data["data"];
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    const item = record(first);
+    const active = record(item["active"] ?? item);
+    const close = num(active["c"]);
+    return Number.isFinite(close) ? { provider: "FCS API", price: close, symbol: "EUR/USD" } : { provider: "FCS API", error: "No EUR/USD quote returned. Check your FCS plan and access key." };
+  } catch { return { provider: "FCS API", error: "FCS could not return a quote. Check your provider access." }; }
+}
