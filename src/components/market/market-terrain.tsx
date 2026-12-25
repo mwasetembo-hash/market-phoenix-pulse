@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { Bar } from "@/lib/market";
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   override render() { return this.state.failed ? <div className="scene-fallback">3D is unavailable on this device. Switch to Candles to view the same data.</div> : this.props.children; }
 }

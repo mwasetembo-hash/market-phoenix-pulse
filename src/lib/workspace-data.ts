@@ -21,7 +21,7 @@ export function marketQuery(symbol: string, interval: string, mode: string) {
   const i = isInterval(interval) ? interval : "15min";
   return queryOptions({
     queryKey: ["market", s, i, mode],
-    queryFn: () => mode === "live" ? getMarket({ data: { symbol: s, interval: i } }) : Promise.resolve(demoMarket(s, i)),
+    queryFn: async () => mode === "live" ? await getMarket({ data: { symbol: s, interval: i } }) : demoMarket(s, i),
     staleTime: 60_000,
     retry: false,
   });
