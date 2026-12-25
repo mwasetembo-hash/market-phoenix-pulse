@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { analyze, cleanSymbol, isInterval, isValidSymbol, PROVIDERS } from "./market";
-import { fetchCandles, fetchFxConsensus, fetchFcsQuote, fetchQuoteConsensus, scanSymbols } from "./market.server";
+import { alphaVantageDaily, fetchCandles, fetchFxConsensus, fetchFcsQuote, fetchQuoteConsensus, scanSymbols } from "./market.server";
 
 const symbolSchema = z.string().transform(cleanSymbol).refine(isValidSymbol, "Invalid symbol");
 const intervalSchema = z.string().refine(isInterval, "Invalid timeframe").transform((v) => (isInterval(v) ? v : "1h"));
@@ -25,6 +25,11 @@ export const getQuoteConsensus = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const quotes = await fetchQuoteConsensus(data.symbol);
     if (process.env["FCS_API_ACCESS_KEY"]) quotes.push(await fetchFcsQuote());
+    if (process.env["ALPHA_VANTAGE_API_KEY"]) {
+      const daily = await alphaVantageDaily(data.symbol);
+      if (daily.ok) quotes.push({ provider: "Alpha Vantage (daily close)", price: daily.bars.at(-1)?.c ?? 0 });
+      else quotes.push({ provider: "Alpha Vantage (daily close)", error: daily.error });
+    }
     return quotes;
   });
 

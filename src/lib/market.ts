@@ -163,3 +163,32 @@ export const PROVIDERS = [
   { name: "Massive", use: "Quotes and files", secrets: ["MASSIVE_API_KEY", "MASSIVE_S3_ACCESS_KEY_ID", "MASSIVE_S3_SECRET_ACCESS_KEY"] },
   { name: "Finnhub", use: "Stock quotes", secrets: ["FINNHUB_API_KEY"] },
 ] as const;
+
+export function backtestEmaTrend(bars: Bar[], costPercent: number) {
+  if (!Number.isFinite(costPercent) || costPercent < 0) return null;
+  const a = analyze(bars);
+  let balance = 1;
+  let entryPrice = 0;
+  let trades = 0;
+  let wins = 0;
+  for (let i = 56; i < bars.length - 1; i++) {
+    const bullish = (a.e20[i] ?? 0) > (a.e55[i] ?? 0);
+    const bearish = (a.e20[i] ?? 0) < (a.e55[i] ?? 0);
+    const nextOpen = bars[i + 1]?.o ?? 0;
+    if (bullish && !entryPrice && nextOpen > 0) entryPrice = nextOpen;
+    else if (bearish && entryPrice && nextOpen > 0) {
+      const ret = nextOpen / entryPrice - 1 - costPercent * 2 / 100;
+      balance *= 1 + ret;
+      trades++;
+      if (ret > 0) wins++;
+      entryPrice = 0;
+    }
+  }
+  if (entryPrice) {
+    const ret = (bars.at(-1)?.c ?? entryPrice) / entryPrice - 1 - costPercent * 2 / 100;
+    balance *= 1 + ret;
+    trades++;
+    if (ret > 0) wins++;
+  }
+  return { trades, returnPct: (balance - 1) * 100, winRate: trades ? wins / trades * 100 : 0 };
+}

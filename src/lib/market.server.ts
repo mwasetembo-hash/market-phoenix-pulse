@@ -37,7 +37,7 @@ async function twelveData(symbol: string, interval: Interval): Promise<CandleRes
   return { ok: false, error };
 }
 
-async function alphaVantageDaily(symbol: string): Promise<CandleResult> {
+export async function alphaVantageDaily(symbol: string): Promise<CandleResult> {
   const keys = [env("ALPHA_VANTAGE_API_KEY"), env("ALPHA_VANTAGE_API_KEY_2")].filter(Boolean);
   const pair = symbol.split("/");
   for (const key of keys) {
